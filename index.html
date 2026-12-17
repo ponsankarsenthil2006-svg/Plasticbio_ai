@@ -67,6 +67,18 @@ ul.plain li{margin-bottom:.35rem}
 footer{padding:2rem 0 3rem;border-top:1px solid var(--line);color:var(--mute);font-size:.92rem}
 @media(max-width:800px){.hero{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+.cam{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.8rem}
+.cam button{font:600 1rem "Instrument Sans",system-ui,sans-serif;padding:.55rem 1rem;border-radius:var(--r);border:2px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer}
+.cam button.alt{background:transparent;color:var(--ink)}
+[hidden]{display:none!important}
+#video{width:100%;margin-top:.9rem;border-radius:var(--r);background:#000}
+.shot{position:relative}
+.shot.scan::before{content:"";position:absolute;inset:1.4rem .7rem .7rem;pointer-events:none;--c:linear-gradient(var(--blue),var(--blue));background:var(--c) 0 0/28px 4px,var(--c) 0 0/4px 28px,var(--c) 100% 0/28px 4px,var(--c) 100% 0/4px 28px,var(--c) 0 100%/28px 4px,var(--c) 0 100%/4px 28px,var(--c) 100% 100%/28px 4px,var(--c) 100% 100%/4px 28px;background-repeat:no-repeat}
+.shot.scan::after{content:"";position:absolute;left:.7rem;right:.7rem;height:3px;background:var(--blue);box-shadow:0 0 14px 4px #2447d680;animation:scan 1.2s ease-in-out infinite alternate}
+@keyframes scan{from{top:1.4rem}to{top:calc(100% - 1rem)}}
+.mark{display:inline-block;vertical-align:middle;width:3rem;height:3rem;margin-right:.5rem;fill:none;stroke:var(--ink);stroke-width:5;stroke-linejoin:round}
+.mark text{fill:var(--ink);stroke:none;font:700 30px sans-serif}
+@media(prefers-reduced-motion:reduce){.shot.scan::after{animation:none;top:50%}}
 </style>
 </head>
 <body>
@@ -81,7 +93,9 @@ footer{padding:2rem 0 3rem;border-top:1px solid var(--line);color:var(--mute);fo
 </div>
 <div class="tools" id="try">
 <label class="drop" id="drop"><input type="file" id="file" accept="image/*"><strong>Choose or drop a photo</strong><small>Use a clear, well-lit photo of one item</small></label>
-<img id="preview" alt="Your uploaded plastic item">
+<div class="cam"><button type="button" id="open">Use live camera</button><button type="button" id="snap" hidden>Take picture</button><button type="button" class="alt" id="stop" hidden>Close camera</button></div>
+<video id="video" autoplay playsinline muted hidden></video>
+<div class="shot" id="shot"><img id="preview" alt="Your plastic item"></div>
 <div id="result" role="status" aria-live="polite"></div>
 <p class="note" id="mode"></p>
 </div>
@@ -100,14 +114,15 @@ footer{padding:2rem 0 3rem;border-top:1px solid var(--line);color:var(--mute);fo
 
 <section id="types">
 <h2>What each result means</h2>
+<p>The number inside the triangle is the resin identification code. It tells you which plastic an item is made of, which helps with sorting. It does not guarantee that the item can be recycled where you live.</p>
 <div style="overflow-x:auto">
 <table style="max-width:none;min-width:640px">
 <thead><tr><th>Type</th><th>Common items</th><th>Suggested next step</th><th>Microbes reported in lab studies</th></tr></thead>
 <tbody>
-<tr><td>PET (1)</td><td>Water and soft-drink bottles</td><td>Widely recycled. Rinse and keep the cap on. PET is also the most studied plastic for microbial degradation (the PETase enzyme).</td><td>Ideonella sakaiensis (bacterium); Thermobifida fusca (bacterium, PET-cutting enzymes); Bacillus, Pseudomonas (bacteria); Aspergillus, Penicillium (fungi)</td></tr>
-<tr><td>HDPE (2)</td><td>Milk jugs, shampoo bottles</td><td>Widely recycled. Rinse before dropping off.</td><td>Pseudomonas, Bacillus, Rhodococcus, Arthrobacter (bacteria)</td></tr>
-<tr><td>LDPE (4)</td><td>Carrier bags, films</td><td>Often not collected curbside. Look for a store drop-off or a recycler that takes film.</td><td>Bacillus, Pseudomonas, Cupriavidus, Enterobacter (bacteria); Aspergillus (fungus)</td></tr>
-<tr><td>PP (5)</td><td>Containers, caps, straws</td><td>Accepted by a growing number of recyclers. Check locally.</td><td>Bacillus, Pseudomonas, Rhodococcus, Streptomyces (bacteria)</td></tr>
+<tr><td><svg class="mark" viewBox="0 0 100 90" role="img" aria-label="Resin code 1"><path d="M50 6 95 84H5Z"/><text x="50" y="70" text-anchor="middle">1</text></svg><br>PET</td><td>Water and soft-drink bottles</td><td>Widely recycled. Rinse and keep the cap on. PET is also the most studied plastic for microbial degradation (the PETase enzyme).</td><td>Ideonella sakaiensis (bacterium); Thermobifida fusca (bacterium, PET-cutting enzymes); Bacillus, Pseudomonas (bacteria); Aspergillus, Penicillium (fungi)</td></tr>
+<tr><td><svg class="mark" viewBox="0 0 100 90" role="img" aria-label="Resin code 2"><path d="M50 6 95 84H5Z"/><text x="50" y="70" text-anchor="middle">2</text></svg><br>HDPE</td><td>Milk jugs, shampoo bottles</td><td>Widely recycled. Rinse before dropping off.</td><td>Pseudomonas, Bacillus, Rhodococcus, Arthrobacter (bacteria)</td></tr>
+<tr><td><svg class="mark" viewBox="0 0 100 90" role="img" aria-label="Resin code 4"><path d="M50 6 95 84H5Z"/><text x="50" y="70" text-anchor="middle">4</text></svg><br>LDPE</td><td>Carrier bags, films</td><td>Often not collected curbside. Look for a store drop-off or a recycler that takes film.</td><td>Bacillus, Pseudomonas, Cupriavidus, Enterobacter (bacteria); Aspergillus (fungus)</td></tr>
+<tr><td><svg class="mark" viewBox="0 0 100 90" role="img" aria-label="Resin code 5"><path d="M50 6 95 84H5Z"/><text x="50" y="70" text-anchor="middle">5</text></svg><br>PP</td><td>Containers, caps, straws</td><td>Accepted by a growing number of recyclers. Check locally.</td><td>Bacillus, Pseudomonas, Rhodococcus, Streptomyces (bacteria)</td></tr>
 </tbody></table>
 </div>
 <p class="note">Evidence differs by organism and is strongest for PET enzymes. Most studies report slow, partial breakdown under lab conditions, so this is not a disposal method. Do not culture or release microbes at home.</p>
@@ -166,10 +181,12 @@ footer{padding:2rem 0 3rem;border-top:1px solid var(--line);color:var(--mute);fo
     PP:"Accepted by a growing number of recyclers. Check with your local one."
   };
   var MICROBES = {"PET": "Ideonella sakaiensis (bacterium); Thermobifida fusca (bacterium, PET-cutting enzymes); Bacillus, Pseudomonas (bacteria); Aspergillus, Penicillium (fungi)", "HDPE": "Pseudomonas, Bacillus, Rhodococcus, Arthrobacter (bacteria)", "LDPE": "Bacillus, Pseudomonas, Cupriavidus, Enterobacter (bacteria); Aspergillus (fungus)", "PP": "Bacillus, Pseudomonas, Rhodococcus, Streptomyces (bacteria)"};
+  var CODE = {PET:1,HDPE:2,LDPE:4,PP:5};
+  var run = 0;
   var $ = function(id){return document.getElementById(id)};
   var model = null, loading = null;
   $("mode").textContent = URL_ ? "Model loads when you pick a photo. Your photo stays in your browser." :
-    "Preview mode: no model is connected yet, so no predictions are shown. See the README to connect one.";
+    "Preview mode: live identification is coming soon.";
 
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   function say(html){$("result").innerHTML = html}
@@ -183,15 +200,21 @@ footer{padding:2rem 0 3rem;border-top:1px solid var(--line);color:var(--mute);fo
   }
   function handle(f){
     if(!f || !/^image\//.test(f.type)){say('<div class="res low">Choose an image file (JPG, PNG or WebP).</div>');return}
+    run++; say(""); $("shot").classList.remove("scan");
     var img = $("preview"), u = window.URL.createObjectURL(f);
-    img.onload = function(){ classify(img) };
+    img.onload = function(){ window.URL.revokeObjectURL(u); classify(img) };
+    img.onerror = function(){ img.style.display = "none"; say('<div class="res low">This photo could not be opened. Try a JPG or PNG.</div>') };
     img.src = u; img.style.display = "block";
-    if(!URL_) say('<div class="res low">No model connected. Add your model URL in config.js to see predictions.</div>');
+    if(!URL_) say('<div class="res low">Identification is not available yet.</div>');
   }
   function classify(img){
     if(!URL_) return;
+    var id = run;
+    $("shot").classList.add("scan");
     say('<div class="res">Identifying…</div>');
     loadModel().then(function(m){ return m.predict(img) }).then(function(p){
+      if(id !== run) return;
+      $("shot").classList.remove("scan");
       p.sort(function(a,b){return b.probability-a.probability});
       var top = p[0], key = (top.className.match(/HDPE|LDPE|PET|PP/i)||[""])[0].toUpperCase();
       var bars = p.slice(0,4).map(function(x){
@@ -200,15 +223,46 @@ footer{padding:2rem 0 3rem;border-top:1px solid var(--line);color:var(--mute);fo
       if(top.probability < THRESHOLD){
         say('<div class="res low"><b>Not sure.</b> Upload a clearer photo: one item, good light, plain background.<ul class="bars">'+bars+'</ul></div>');
       } else {
-        say('<div class="res"><div class="big">'+esc(top.className)+'</div>'+(NEXT[key]?esc(NEXT[key]):"")+(MICROBES[key]?'<p class="note"><b>Microbes reported to degrade it in lab studies:</b> '+esc(MICROBES[key])+'. Degradation is usually slow and partial.</p>':"")+'<ul class="bars">'+bars+'</ul></div>');
+        if(!key){ say('<div class="res low"><b>Not one of the four plastics.</b> Check the item by hand.</div>'); return; }
+        var mark = '<svg class="mark" viewBox="0 0 100 90" role="img" aria-label="Resin code '+CODE[key]+'"><path d="M50 6 95 84H5Z"/><text x="50" y="70" text-anchor="middle">'+CODE[key]+'</text></svg>';
+        say('<div class="res"><div class="big">'+mark+esc(top.className)+'</div>'+(NEXT[key]?esc(NEXT[key]):"")+(MICROBES[key]?'<p class="note"><b>Microbes reported to degrade it in lab studies:</b> '+esc(MICROBES[key])+'. Degradation is usually slow and partial.</p>':"")+'<ul class="bars">'+bars+'</ul></div>');
       }
     }).catch(function(){
       loading = null;
+      if(id !== run) return;
+      $("shot").classList.remove("scan");
       say('<div class="res low">The model could not load. Check the model URL in config.js and your connection.</div>');
     });
   }
+  var stream = null, video = $("video"), asking = false;
+  function camera(on){
+    video.hidden = $("snap").hidden = $("stop").hidden = !on;
+    $("open").hidden = on;
+    if(!on && stream){ stream.getTracks().forEach(function(t){t.stop()}); stream = null; video.srcObject = null; }
+  }
+  $("open").addEventListener("click", function(){
+    var md = navigator.mediaDevices;
+    if(!md || !md.getUserMedia){ say('<div class="res low">Live camera needs HTTPS or localhost. Choose a photo instead.</div>'); return; }
+    if(asking) return;
+    asking = true;
+    md.getUserMedia({video:{facingMode:{ideal:"environment"}}, audio:false}).then(function(st){
+      asking = false; stream = st; video.srcObject = st; camera(true);
+    }).catch(function(){
+      asking = false;
+      say('<div class="res low">The camera could not start. Allow camera access in your browser, or choose a photo instead.</div>');
+    });
+  });
+  $("snap").addEventListener("click", function(){
+    if(!video.videoWidth) return;
+    var c = document.createElement("canvas");
+    c.width = video.videoWidth; c.height = video.videoHeight;
+    c.getContext("2d").drawImage(video,0,0);
+    camera(false);
+    c.toBlob(handle,"image/jpeg",0.92);
+  });
+  $("stop").addEventListener("click", function(){camera(false)});
   var drop = $("drop");
-  $("file").addEventListener("change", function(e){handle(e.target.files[0])});
+  $("file").addEventListener("change", function(e){handle(e.target.files[0]); e.target.value = ""});
   ["dragenter","dragover"].forEach(function(t){drop.addEventListener(t,function(e){e.preventDefault();drop.classList.add("over")})});
   ["dragleave","drop"].forEach(function(t){drop.addEventListener(t,function(e){e.preventDefault();drop.classList.remove("over")})});
   drop.addEventListener("drop", function(e){handle(e.dataTransfer.files[0])});
