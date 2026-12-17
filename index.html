@@ -100,14 +100,17 @@ footer{padding:2rem 0 3rem;border-top:1px solid var(--line);color:var(--mute);fo
 
 <section id="types">
 <h2>What each result means</h2>
-<table>
-<thead><tr><th>Type</th><th>Common items</th><th>Suggested next step</th></tr></thead>
+<div style="overflow-x:auto">
+<table style="max-width:none;min-width:640px">
+<thead><tr><th>Type</th><th>Common items</th><th>Suggested next step</th><th>Microbes reported in lab studies</th></tr></thead>
 <tbody>
-<tr><td>PET (1)</td><td>Water and soft-drink bottles</td><td>Widely recycled. Rinse and keep the cap on. PET is also the most studied plastic for microbial degradation (the PETase enzyme).</td></tr>
-<tr><td>HDPE (2)</td><td>Milk jugs, shampoo bottles</td><td>Widely recycled. Rinse before dropping off.</td></tr>
-<tr><td>LDPE (4)</td><td>Carrier bags, films</td><td>Often not collected curbside. Look for a store drop-off or a recycler that takes film.</td></tr>
-<tr><td>PP (5)</td><td>Containers, caps, straws</td><td>Accepted by a growing number of recyclers. Check locally.</td></tr>
+<tr><td>PET (1)</td><td>Water and soft-drink bottles</td><td>Widely recycled. Rinse and keep the cap on. PET is also the most studied plastic for microbial degradation (the PETase enzyme).</td><td>Ideonella sakaiensis (bacterium); Thermobifida fusca (bacterium, PET-cutting enzymes); Bacillus, Pseudomonas (bacteria); Aspergillus, Penicillium (fungi)</td></tr>
+<tr><td>HDPE (2)</td><td>Milk jugs, shampoo bottles</td><td>Widely recycled. Rinse before dropping off.</td><td>Pseudomonas, Bacillus, Rhodococcus, Arthrobacter (bacteria)</td></tr>
+<tr><td>LDPE (4)</td><td>Carrier bags, films</td><td>Often not collected curbside. Look for a store drop-off or a recycler that takes film.</td><td>Bacillus, Pseudomonas, Cupriavidus, Enterobacter (bacteria); Aspergillus (fungus)</td></tr>
+<tr><td>PP (5)</td><td>Containers, caps, straws</td><td>Accepted by a growing number of recyclers. Check locally.</td><td>Bacillus, Pseudomonas, Rhodococcus, Streptomyces (bacteria)</td></tr>
 </tbody></table>
+</div>
+<p class="note">Evidence differs by organism and is strongest for PET enzymes. Most studies report slow, partial breakdown under lab conditions, so this is not a disposal method. Do not culture or release microbes at home.</p>
 <p class="note">Local recycling rules vary. Always check the resin code on the item, and confirm with your local recycler.</p>
 </section>
 
@@ -162,6 +165,7 @@ footer{padding:2rem 0 3rem;border-top:1px solid var(--line);color:var(--mute);fo
     LDPE:"Often not collected curbside. Look for a film or bag drop-off.",
     PP:"Accepted by a growing number of recyclers. Check with your local one."
   };
+  var MICROBES = {"PET": "Ideonella sakaiensis (bacterium); Thermobifida fusca (bacterium, PET-cutting enzymes); Bacillus, Pseudomonas (bacteria); Aspergillus, Penicillium (fungi)", "HDPE": "Pseudomonas, Bacillus, Rhodococcus, Arthrobacter (bacteria)", "LDPE": "Bacillus, Pseudomonas, Cupriavidus, Enterobacter (bacteria); Aspergillus (fungus)", "PP": "Bacillus, Pseudomonas, Rhodococcus, Streptomyces (bacteria)"};
   var $ = function(id){return document.getElementById(id)};
   var model = null, loading = null;
   $("mode").textContent = URL_ ? "Model loads when you pick a photo. Your photo stays in your browser." :
@@ -196,7 +200,7 @@ footer{padding:2rem 0 3rem;border-top:1px solid var(--line);color:var(--mute);fo
       if(top.probability < THRESHOLD){
         say('<div class="res low"><b>Not sure.</b> Upload a clearer photo: one item, good light, plain background.<ul class="bars">'+bars+'</ul></div>');
       } else {
-        say('<div class="res"><div class="big">'+esc(top.className)+'</div>'+(NEXT[key]?esc(NEXT[key]):"")+'<ul class="bars">'+bars+'</ul></div>');
+        say('<div class="res"><div class="big">'+esc(top.className)+'</div>'+(NEXT[key]?esc(NEXT[key]):"")+(MICROBES[key]?'<p class="note"><b>Microbes reported to degrade it in lab studies:</b> '+esc(MICROBES[key])+'. Degradation is usually slow and partial.</p>':"")+'<ul class="bars">'+bars+'</ul></div>');
       }
     }).catch(function(){
       loading = null;
