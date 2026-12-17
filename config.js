@@ -1,4 +1,3 @@
-// Paste your Teachable Machine model URL here (must end with a slash), e.g.
-// "https://teachablemachine.withgoogle.com/models/XXXXXXXXX/"
+// Teachable Machine model URL (must end with a slash).
 // Leave empty and the site runs in preview mode (no predictions).
-window.PLASTICBIO_MODEL_URL = "";
+window.PLASTICBIO_MODEL_URL = "https://teachablemachine.withgoogle.com/models/QaxxHSqzu/";
