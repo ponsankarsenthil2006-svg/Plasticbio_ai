@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PlasticBio AI: identify plastic waste from a photo</title>
+<meta name="description" content="PlasticBio AI identifies plastic types (PET, HDPE, LDPE, PP) from a photo and suggests next steps. Built by Team UYIRTECH for HackNorth.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧫</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9f0ec;--ink:#10302b;--mute:#4b6560;--line:#c3d3cc;--panel:#f6faf8;--blue:#2447d6;--mark:#f2e94e;--warn:#b4411f;--r:10px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.6 "Instrument Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(2.6rem,6.5vw,4.6rem);font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(1.8rem,3.6vw,2.5rem);font-weight:700;letter-spacing:-.01em;margin-bottom:1rem}
+h3{font-size:1.2rem;font-weight:700;margin-bottom:.35rem}
+p{margin:0 0 1rem;max-width:62ch}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 1.25rem}
+nav{display:flex;justify-content:space-between;align-items:center;padding:1.1rem 0;gap:1rem;flex-wrap:wrap}
+nav b{font:800 1.2rem "Bricolage Grotesque",sans-serif}
+nav div{display:flex;gap:1.2rem;font-size:.95rem}
+nav a{color:var(--ink);text-decoration:none}
+nav a:hover{text-decoration:underline}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:2.5rem;align-items:center;padding:2.5rem 0 4rem}
+.hero h1 span{background:linear-gradient(transparent 62%,var(--mark) 62%)}
+.lede{font-size:1.2rem;color:var(--mute);margin-top:1.2rem}
+.tools{background:var(--panel);border:2px solid var(--ink);border-radius:var(--r);padding:1.1rem}
+.drop{display:block;border:2px dashed var(--mute);border-radius:var(--r);padding:1.6rem 1rem;text-align:center;cursor:pointer;background:var(--bg);transition:border-color .15s,background .15s}
+.drop:hover,.drop.over{border-color:var(--blue);background:#dfe8f8}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop:focus-within{outline:3px solid var(--blue);outline-offset:3px}
+.drop strong{display:block;font:700 1.15rem "Bricolage Grotesque",sans-serif}
+.drop small{color:var(--mute)}
+#preview{display:none;width:100%;max-height:260px;object-fit:contain;border-radius:var(--r);margin-top:.9rem;background:#fff}
+#result{margin-top:.9rem;min-height:3.2rem}
+.res{border-left:6px solid var(--blue);background:#fff;padding:.7rem .9rem;border-radius:0 var(--r) var(--r) 0}
+.res.low{border-color:var(--warn)}
+.res .big{font:800 1.6rem "Bricolage Grotesque",sans-serif}
+.bars{margin:.5rem 0 0;padding:0;list-style:none;font-size:.9rem}
+.bars li{display:grid;grid-template-columns:5.5rem 1fr 3rem;gap:.5rem;align-items:center}
+.bars i{display:block;height:8px;background:var(--blue);border-radius:4px}
+.note{font-size:.9rem;color:var(--mute);margin:.7rem 0 0}
+section{padding:3.5rem 0;border-top:1px solid var(--line)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1.5rem}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.8rem;counter-reset:s;padding:0;list-style:none;margin:1.2rem 0}
+.flow li{counter-increment:s;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:1rem}
+.flow li::before{content:counter(s);display:inline-grid;place-items:center;width:1.7rem;height:1.7rem;border-radius:50%;background:var(--ink);color:#fff;font-weight:600;font-size:.85rem;margin-bottom:.5rem}
+.flow b{display:block}
+table{border-collapse:collapse;width:100%;max-width:760px;font-size:.98rem;background:var(--panel)}
+th,td{text-align:left;padding:.6rem .8rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;background:#dbe6e0}
+.stats{display:flex;gap:2.2rem;flex-wrap:wrap;margin:1rem 0}
+.stats div{font:800 2.6rem "Bricolage Grotesque",sans-serif;line-height:1}
+.stats small{display:block;font:400 .9rem "Instrument Sans",sans-serif;color:var(--mute);margin-top:.3rem}
+.tag{display:inline-block;background:var(--mark);padding:.05rem .5rem;border-radius:4px;font-size:.85rem;font-weight:600}
+ul.plain{padding-left:1.1rem;margin:0 0 1rem}
+ul.plain li{margin-bottom:.35rem}
+.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1rem;padding:0;list-style:none}
+.team li{border-top:3px solid var(--ink);padding-top:.5rem}
+.team span{display:block;color:var(--mute);font-size:.92rem}
+footer{padding:2rem 0 3rem;border-top:1px solid var(--line);color:var(--mute);font-size:.92rem}
+@media(max-width:800px){.hero{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav aria-label="Main"><b>PlasticBio AI</b>
+<div><a href="#how">How it works</a><a href="#types">Plastic types</a><a href="#ethics">Responsibility</a><a href="#roadmap">Roadmap</a><a href="#team">Team</a></div></nav>
+
+<header class="hero">
+<div>
+<h1>Point a camera at plastic waste. <span>Find out what it is.</span></h1>
+<p class="lede">PlasticBio AI classifies plastic as PET, HDPE, LDPE or PP from a photo and suggests what to do next. It is built to support waste collectors, recycling centres and plastic-degradation research.</p>
+</div>
+<div class="tools" id="try">
+<label class="drop" id="drop"><input type="file" id="file" accept="image/*"><strong>Choose or drop a photo</strong><small>Use a clear, well-lit photo of one item</small></label>
+<img id="preview" alt="Your uploaded plastic item">
+<div id="result" role="status" aria-live="polite"></div>
+<p class="note" id="mode"></p>
+</div>
+</header>
+
+<section id="how">
+<h2>How it works</h2>
+<ol class="flow">
+<li><b>Photo</b>Upload from your camera or gallery.</li>
+<li><b>Clean-up</b>The image is resized to the model's input size in your browser.</li>
+<li><b>Classify</b>An image model scores PET, HDPE, LDPE and PP.</li>
+<li><b>Next step</b>You get the category and a recycling or research suggestion.</li>
+</ol>
+<p>If the model is not confident, the site asks for a clearer photo instead of guessing. Images are processed in your browser and are not uploaded to a server.</p>
+</section>
+
+<section id="types">
+<h2>What each result means</h2>
+<table>
+<thead><tr><th>Type</th><th>Common items</th><th>Suggested next step</th></tr></thead>
+<tbody>
+<tr><td>PET (1)</td><td>Water and soft-drink bottles</td><td>Widely recycled. Rinse and keep the cap on. PET is also the most studied plastic for microbial degradation (the PETase enzyme).</td></tr>
+<tr><td>HDPE (2)</td><td>Milk jugs, shampoo bottles</td><td>Widely recycled. Rinse before dropping off.</td></tr>
+<tr><td>LDPE (4)</td><td>Carrier bags, films</td><td>Often not collected curbside. Look for a store drop-off or a recycler that takes film.</td></tr>
+<tr><td>PP (5)</td><td>Containers, caps, straws</td><td>Accepted by a growing number of recyclers. Check locally.</td></tr>
+</tbody></table>
+<p class="note">Local recycling rules vary. Always check the resin code on the item, and confirm with your local recycler.</p>
+</section>
+
+<section id="results">
+<h2>Targets and honest limits</h2>
+<div class="stats"><div>98%<small>target accuracy</small></div><div>3 s<small>target result time</small></div><div>50<small>planned test images</small></div></div>
+<p><span class="tag">Status</span> These are targets for the prototype, not measured results. Dirty, damaged or unclear photos may be misclassified, so we plan to train and test on more varied images.</p>
+</section>
+
+<section id="ethics">
+<h2>Safety, privacy and ethics</h2>
+<div class="cols">
+<div><h3>Data</h3><p>Only plastic-waste images and classification results. No personal data is collected, and photos are not shared.</p></div>
+<div><h3>Possible harm</h3><p>A wrong result could lead to wrong sorting. Low-confidence results are flagged for manual checking.</p></div>
+<div><h3>What we refuse to build</h3><p>Anything that encourages unsafe plastic disposal or makes unverified environmental claims.</p></div>
+</div>
+</section>
+
+<section id="roadmap">
+<h2>Roadmap</h2>
+<div class="cols">
+<div><h3>Next 2 weeks</h3><ul class="plain"><li>Collect plastic-waste images</li><li>Develop a basic AI model</li><li>Test plastic identification</li></ul></div>
+<div><h3>Next 3 months</h3><ul class="plain"><li>Improve the model</li><li>Add Tamil and Hindi</li><li>Build a working prototype</li></ul></div>
+<div><h3>If it works at scale</h3><ul class="plain"><li>Reach more areas</li><li>Connect with recycling industries</li><li>Expand to other countries</li></ul></div>
+</div>
+</section>
+
+<section id="team">
+<h2>Team UYIRTECH</h2>
+<ul class="team">
+<li>Ponsankar S<span>Team leader</span></li>
+<li>Shruthikaa R<span>Research analyst</span></li>
+<li>Ashin R<span>AI/ML developer</span></li>
+<li>Angelin Kiruba A<span>Software developer</span></li>
+<li>Sabarivasan M<span>UI/UX designer and tester</span></li>
+</ul>
+</section>
+
+<footer>HackNorth submission · Open Innovation (Track 5) · Problem Statement 2.3 · VIT Chennai, 17–18 December 2026</footer>
+</div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@1.3.1/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8.5/dist/teachablemachine-image.min.js"></script>
+<script>
+(function(){
+  var URL_ = (window.PLASTICBIO_MODEL_URL || "").trim();
+  var THRESHOLD = 0.7;
+  var NEXT = {
+    PET:"Widely recycled. Rinse it and drop it with your bottles. PET is the focus of most plastic-eating enzyme research.",
+    HDPE:"Widely recycled. Rinse it and drop it with rigid plastics.",
+    LDPE:"Often not collected curbside. Look for a film or bag drop-off.",
+    PP:"Accepted by a growing number of recyclers. Check with your local one."
+  };
+  var $ = function(id){return document.getElementById(id)};
+  var model = null, loading = null;
+  $("mode").textContent = URL_ ? "Model loads when you pick a photo. Your photo stays in your browser." :
+    "Preview mode: no model is connected yet, so no predictions are shown. See the README to connect one.";
+
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  function say(html){$("result").innerHTML = html}
+  function loadModel(){
+    if(model) return Promise.resolve(model);
+    if(!loading){
+      var base = URL_.replace(/\/?$/,"/");
+      loading = tmImage.load(base+"model.json", base+"metadata.json").then(function(m){model=m;return m});
+    }
+    return loading;
+  }
+  function handle(f){
+    if(!f || !/^image\//.test(f.type)){say('<div class="res low">Choose an image file (JPG, PNG or WebP).</div>');return}
+    var img = $("preview"), u = window.URL.createObjectURL(f);
+    img.onload = function(){ classify(img) };
+    img.src = u; img.style.display = "block";
+    if(!URL_) say('<div class="res low">No model connected. Add your model URL in config.js to see predictions.</div>');
+  }
+  function classify(img){
+    if(!URL_) return;
+    say('<div class="res">Identifying…</div>');
+    loadModel().then(function(m){ return m.predict(img) }).then(function(p){
+      p.sort(function(a,b){return b.probability-a.probability});
+      var top = p[0], key = (top.className.match(/HDPE|LDPE|PET|PP/i)||[""])[0].toUpperCase();
+      var bars = p.slice(0,4).map(function(x){
+        return '<li><span>'+esc(x.className)+'</span><i style="width:'+Math.round(x.probability*100)+'%"></i><span>'+Math.round(x.probability*100)+'%</span></li>';
+      }).join("");
+      if(top.probability < THRESHOLD){
+        say('<div class="res low"><b>Not sure.</b> Upload a clearer photo: one item, good light, plain background.<ul class="bars">'+bars+'</ul></div>');
+      } else {
+        say('<div class="res"><div class="big">'+esc(top.className)+'</div>'+(NEXT[key]?esc(NEXT[key]):"")+'<ul class="bars">'+bars+'</ul></div>');
+      }
+    }).catch(function(){
+      loading = null;
+      say('<div class="res low">The model could not load. Check the model URL in config.js and your connection.</div>');
+    });
+  }
+  var drop = $("drop");
+  $("file").addEventListener("change", function(e){handle(e.target.files[0])});
+  ["dragenter","dragover"].forEach(function(t){drop.addEventListener(t,function(e){e.preventDefault();drop.classList.add("over")})});
+  ["dragleave","drop"].forEach(function(t){drop.addEventListener(t,function(e){e.preventDefault();drop.classList.remove("over")})});
+  drop.addEventListener("drop", function(e){handle(e.dataTransfer.files[0])});
+})();
+</script>
+</body>
+</html>
